@@ -1,0 +1,16 @@
+firewall_policy:
+  - service: ssh
+    state: enabled
+    zone: public
+
+  - service: http
+    state: enabled
+    zone: public
+
+  - port: 8080/tcp
+    state: enabled
+    zone: public
+
+  - port: 9090/tcp
+    state: disabled
+    zone: public

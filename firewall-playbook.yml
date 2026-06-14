@@ -1,0 +1,31 @@
+- name: Orchestrate Firewall Rules
+  hosts: all
+  become: yes
+
+  vars_files:
+    - vars/firewall_rules.yml
+
+  tasks:
+
+    - name: Ensure firewalld is installed
+      package:
+        name: firewalld
+        state: present
+
+    - name: Ensure firewalld is running
+      service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    - name: Configure firewall rules based on policy
+      ansible.posix.firewalld:
+        service: "{{ item.service | default(omit) }}"
+        port: "{{ item.port | default(omit) }}"
+        state: "{{ item.state }}"
+        zone: "{{ item.zone }}"
+        permanent: true
+        immediate: true
+      loop: "{{ firewall_policy }}"
+      loop_control:
+        label: "{{ item.service | default(item.port) }}"  
